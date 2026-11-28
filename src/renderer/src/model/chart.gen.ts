@@ -179,6 +179,27 @@ export interface BasaltChart {
     off?: boolean;
     fade?: number;
   }[];
+  /**
+   * How loud structures' own sounds are in this chart, 0 to 1 of the game's volume. They also apply to your structures while it plays. Breaks and hits always keep the game's volume.
+   */
+  sounds?: {
+    /**
+     * Structures rising or appearing as they spawn.
+     */
+    spawn?: number;
+    /**
+     * Grounded structures scraping along the floor; many at once can be loud.
+     */
+    slide?: number;
+    /**
+     * Structures whooshing through the air.
+     */
+    flight?: number;
+    /**
+     * Structures landing on, or lifting off, the floor.
+     */
+    grounded?: number;
+  };
   rules?: {
     /**
      * Breaks, without a sound, any structure wholly past your end of the lane, so they do not pile up behind you.

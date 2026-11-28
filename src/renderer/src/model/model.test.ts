@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { actorSpotAt, actorsOf, endOf, evTime, setEvTime, zoneOf } from "./chart";
 import {
-  addPhaseAt, addTempoChange, mirror, newTimed, resizeLane, setArenaSpot, setLane, setLaneColour, setMusic, setRules, setTempo, setTopLevelValueOrRemoveIfEmpty, setWallsShown, setZone, tempoList,
+  addPhaseAt, addTempoChange, mirror, newTimed, resizeLane, setArenaSpot, setLane, setLaneColour, setMusic, setRules, setSound, setTempo, setTopLevelValueOrRemoveIfEmpty, setWallsShown, setZone, tempoList,
 } from "./edits";
-import { parse } from "./jsonc";
+import { parse, set } from "./jsonc";
 import { density, problems } from "./problems";
 import { SAMPLE } from "./fixture";
 import { template } from "./samples";
@@ -264,6 +264,32 @@ describe("settings that are more than one field", () => {
     expect(c.music).toEqual({ file: "song.ogg", offset: 0, volume: 1 });
     setMusic(c, "", 0, 1);
     expect(c.music).toBeUndefined();
+  });
+
+  it("writes structure sounds below full volume, and removes the rest", () => {
+    const c = load(SAMPLE);
+    setSound(c, "slide", 0.3);
+    expect(c.sounds).toEqual({ slide: 0.3 });
+    setSound(c, "slide", -1);
+    expect(c.sounds).toEqual({ slide: 0 });
+    for (const gone of [Number.NaN, undefined, 1, 1.5]) {
+      setSound(c, "slide", 0.5);
+      setSound(c, "slide", gone);
+      expect(c.sounds).toBeUndefined();
+    }
+    setSound(c, "slide", 0.3);
+    setSound(c, "grounded", 0.6);
+    expect(c.sounds).toEqual({ slide: 0.3, grounded: 0.6 });
+    setSound(c, "slide", 1);
+    expect(c.sounds).toEqual({ grounded: 0.6 });
+  });
+
+  it("keeps a sounds block as it is when loaded and saved", () => {
+    const text = `{\n  "name": "Cogs",\n  // quieter scraping\n  "sounds": { "slide": 0.3, "grounded": 0.8 },\n  "events": []\n}`;
+    const c = load(text);
+    expect(c.sounds).toEqual({ slide: 0.3, grounded: 0.8 });
+    expect(set(text, "sounds", c.sounds)).toBe(text);
+    expect(parse(set(text, "sounds", { slide: 0.25 }))).toMatchObject({ name: "Cogs", sounds: { slide: 0.25 } });
   });
 });
 
