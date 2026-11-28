@@ -143,6 +143,19 @@ export function setRules(c: LoadedChart, playerSpawns: string, breakStillAfter: 
   if (Object.keys(rules).length) c.rules = rules; else delete c.rules;
 }
 
+export type StructureSound = "spawn" | "slide" | "flight" | "grounded";
+
+/**
+ * One structure sound's volume, 0 to 1 of the game's. Full volume (1 or more), a blank or nothing removes it,
+ * and an empty block goes too; below 0 is 0 - so a chart made here never trips the mod's range check.
+ */
+export function setSound(c: LoadedChart, sound: StructureSound, volume: number | undefined): void {
+  const sounds = { ...(c.sounds ?? {}) };
+  if (volume == null || Number.isNaN(volume) || volume >= 1) delete sounds[sound];
+  else sounds[sound] = Math.max(0, volume);
+  if (Object.keys(sounds).length) c.sounds = sounds; else delete c.sounds;
+}
+
 // A spot needs both x and z: one left out, with the other or a facing given, is written as 0.
 export function setArenaSpot(c: LoadedChart, x: number | undefined, z: number | undefined, facingDegrees: number | undefined): void {
   const arena = { ...(c.arena ?? { map: "ring" as const }) };

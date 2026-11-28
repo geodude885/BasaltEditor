@@ -2,7 +2,8 @@
   import { alphaOf, coloursOf, endOf, laneOf, zoneOf } from "../../model/chart";
   import { DIFFICULTIES, LANE_COLOURS, LANE_GUTTER, MAPS, WALL_COLOUR, WALL_DEFAULT } from "../../model/constants";
   import {
-    resizeLane, setArenaSpot, setLane, setLaneColour, setMusic, setRules, setTopLevelValueOrRemoveIfEmpty, setWallsShown, setZone,
+    resizeLane, setArenaSpot, setLane, setLaneColour, setMusic, setRules, setSound, setTopLevelValueOrRemoveIfEmpty, setWallsShown, setZone,
+    type StructureSound,
   } from "../../model/edits";
   import { density } from "../../model/problems";
   import { round } from "../../model/tempo";
@@ -30,6 +31,14 @@
   const set = <K extends keyof LoadedChart>(key: K, value: LoadedChart[K] | undefined | "") =>
     doc.change([key], () => setTopLevelValueOrRemoveIfEmpty(c, key, value));
   const changeColours = (mutate: () => void) => doc.change(["colours"], mutate);
+
+  /** Structure sounds a chart can turn down: judged by ear, so sliders rather than numbers. */
+  const SOUNDS: [StructureSound, string, string][] = [
+    ["spawn", "Spawn", "Structures rising or appearing as they spawn"],
+    ["slide", "Slide", "Grounded structures scraping along the floor"],
+    ["flight", "Flight", "The whoosh in the air, and the launch sound"],
+    ["grounded", "Landing", "Landing on, or lifting off, the floor"],
+  ];
 
   function setLength(length: number): void {
     if (!(length > 2) || Math.abs(length - lane.length) < 0.001) return;
@@ -99,6 +108,18 @@
   <label title="Quietly breaks any structure wholly past the player's end of the lane, including ones they spawn behind themselves"><span>Break structures behind player</span><input type="checkbox" checked={!!c.rules?.breakBehind} onchange={e => doc.change(["rules"], () => setRules(c, c.rules?.playerSpawns ?? "all", c.rules?.breakStillAfter, checked(e)))} /></label>
 </div>
 <div class="note">You cannot go past the zone's line or above its height. Structures and actors pass through both.</div>
+
+<h3>Structure sounds</h3>
+<div class="grid2">
+  {#each SOUNDS as [key, label, hint] (key)}
+    <label title={hint}>
+      <span>{label} {Math.round((c.sounds?.[key] ?? 1) * 100)}%</span>
+      <input type="range" min="0" max="1" step="0.05" value={c.sounds?.[key] ?? 1}
+        onchange={e => doc.change(["sounds"], () => setSound(c, key, num(e)))} />
+    </label>
+  {/each}
+</div>
+<div class="note">Turn the slide down when many grounded structures scrape at once. Breaks and hits keep the game's volume. These apply to the player's own structures too while the chart plays.</div>
 
 <h3>Lane colours</h3>
 <div class="grid2">
